@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join Meridian — Create Your Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0a12;--deep:#0d0d1a;--teal:#00e5c8;--teal-dim:#00b89e;
+  --gold:#f0c040;--slate:#1a1a2e;--slate2:#16213e;
+  --text:#e8e8f0;--text-dim:rgba(232,232,240,0.55);--border:rgba(0,229,200,0.12);
+  --err:#ff6b9d;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--ink);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;display:flex;overflow:hidden;}
+
+/* LEFT */
+.left-panel{width:50%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:48px;}
+.panel-bg{position:absolute;inset:0;background:linear-gradient(135deg,#050510 0%,#0a1505 60%,#0a0a12 100%);}
+.panel-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(240,192,64,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(240,192,64,0.04) 1px,transparent 1px);background-size:60px 60px;}
+.panel-glow{position:absolute;top:20%;right:20%;width:350px;height:350px;background:radial-gradient(circle,rgba(240,192,64,0.07) 0%,transparent 70%);pointer-events:none;}
+.panel-glow2{position:absolute;bottom:15%;left:10%;width:300px;height:300px;background:radial-gradient(circle,rgba(0,229,200,0.06) 0%,transparent 70%);pointer-events:none;}
+
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;color:var(--teal);text-decoration:none;position:relative;z-index:2;display:block;}
+.logo-text em{color:var(--gold);font-style:italic;}
+
+.panel-quote{position:relative;z-index:2;}
+.pq-title{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,3.5vw,50px);font-weight:300;color:#fff;line-height:1.15;margin-bottom:24px;}
+.pq-title em{font-style:italic;color:var(--gold);}
+.pq-sub{font-size:14px;font-weight:200;color:var(--text-dim);line-height:1.8;max-width:360px;margin-bottom:36px;}
+
+.perks{position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;}
+.perk{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:300;color:var(--text-dim);}
+.perk-icon{width:32px;height:32px;border-radius:2px;background:rgba(0,229,200,0.06);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.perk strong{color:var(--text);font-weight:500;}
+
+.stats-row{position:relative;z-index:2;display:flex;gap:40px;}
+.stat{text-align:left;}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:var(--teal);}
+.stat-l{font-size:10px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+
+/* RIGHT */
+.right-panel{width:50%;background:var(--deep);display:flex;align-items:center;justify-content:center;padding:48px 56px;position:relative;overflow-y:auto;}
+.right-panel::before{content:'';position:absolute;top:0;left:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--teal),var(--gold),transparent);opacity:0.25;}
+
+.form-container{width:100%;max-width:380px;}
+
+/* PROGRESS */
+.progress-bar{display:flex;gap:8px;margin-bottom:40px;}
+.step-dot{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.08);transition:background 0.4s,transform 0.2s;}
+.step-dot.active{background:var(--teal);}
+.step-dot.done{background:var(--teal-dim);}
+
+.form-step{display:none;}
+.form-step.active{display:block;animation:stepIn 0.4s ease;}
+@keyframes stepIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+.step-num{font-size:11px;color:var(--teal);letter-spacing:3px;text-transform:uppercase;font-weight:500;margin-bottom:10px;}
+.step-title{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;color:#fff;line-height:1.1;margin-bottom:8px;}
+.step-sub{font-size:14px;font-weight:200;color:var(--text-dim);margin-bottom:32px;}
+.step-sub a{color:var(--teal);text-decoration:none;}
+
+.field{margin-bottom:20px;}
+.field label{display:block;font-size:11px;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;font-weight:500;margin-bottom:10px;}
+.field input, .field textarea{
+  width:100%;background:var(--slate);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:2px;padding:14px 18px;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:300;
+  color:var(--text);outline:none;
+  transition:border-color 0.25s,box-shadow 0.25s;
+  resize:none;
+}
+.field input:focus, .field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,229,200,0.08);}
+.field input::placeholder, .field textarea::placeholder{color:rgba(232,232,240,0.25);}
+.field-error{font-size:12px;color:var(--err);margin-top:6px;display:none;}
+
+.password-strength{height:3px;border-radius:2px;margin-top:8px;background:rgba(255,255,255,0.08);overflow:hidden;}
+.strength-fill{height:100%;border-radius:2px;transition:width 0.4s,background 0.4s;width:0;}
+.strength-label{font-size:11px;color:var(--text-dim);margin-top:4px;}
+
+/* Categories */
+.category-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+.cat-opt{background:var(--slate);border:1px solid rgba(255,255,255,0.08);border-radius:2px;padding:12px 14px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:300;color:var(--text-dim);}
+.cat-opt.selected{background:rgba(0,229,200,0.08);border-color:var(--teal);color:var(--teal);}
+.cat-opt:hover{border-color:rgba(0,229,200,0.3);}
+
+.step-btns{display:flex;gap:12px;margin-top:32px;}
+.btn-next{flex:1;background:var(--teal);color:var(--ink);border:none;padding:15px;border-radius:2px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.3s;box-shadow:0 0 30px rgba(0,229,200,0.2);}
+.btn-next:hover{background:var(--teal-dim);box-shadow:0 0 50px rgba(0,229,200,0.4);transform:translateY(-2px);}
+.btn-next:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.btn-back{background:transparent;color:var(--text-dim);border:1px solid rgba(255,255,255,0.1);padding:15px 20px;border-radius:2px;font-family:'Outfit',sans-serif;font-size:15px;cursor:pointer;transition:all 0.2s;}
+.btn-back:hover{color:var(--text);border-color:rgba(255,255,255,0.25);}
+
+.error-banner{background:rgba(255,107,157,0.1);border:1px solid rgba(255,107,157,0.3);border-radius:2px;padding:12px 16px;font-size:13px;color:var(--err);margin-bottom:20px;display:none;}
+
+.loading-spinner{display:none;width:18px;height:18px;border:2px solid var(--ink);border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Success */
+.success-state{text-align:center;padding:20px 0;display:none;}
+.success-icon{font-size:56px;margin-bottom:24px;display:block;animation:popIn 0.6s cubic-bezier(0.175,0.885,0.32,1.275);}
+@keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;color:#fff;margin-bottom:12px;}
+.success-title em{font-style:italic;color:var(--teal);}
+.success-sub{font-size:15px;font-weight:200;color:var(--text-dim);line-height:1.7;margin-bottom:32px;}
+
+@media(max-width:768px){
+  body{flex-direction:column;}
+  .left-panel{width:100%;padding:28px 20px;min-height:auto;}
+  .perks{display:none;}
+  .right-panel{width:100%;padding:32px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="left-panel">
+  <div class="panel-bg"></div>
+  <div class="panel-grid"></div>
+  <div class="panel-glow"></div>
+  <div class="panel-glow2"></div>
+
+  <a href="index.html" class="logo-text">Meri<em>dian</em></a>
+
+  <div class="panel-quote">
+    <h2 class="pq-title">Your thought<br>has been<br><em>waiting.</em></h2>
+    <p class="pq-sub">Join thinkers who write with honesty and depth and writes with heart. No algorithms. No noise. Just stories.</p>
+    <div class="perks">
+      <div class="perk"><div class="perk-icon">✍️</div><div><strong>Free forever</strong> · Write unlimited stories</div></div>
+      <div class="perk"><div class="perk-icon">👥</div><div><strong>Real readers</strong> · People who care about craft</div></div>
+      <div class="perk"><div class="perk-icon">🌱</div><div><strong>Grow</strong> · Feedback that helps you improve</div></div>
+      <div class="perk"><div class="perk-icon">🔒</div><div><strong>Safe space</strong> · Warm, moderated community</div></div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-n">12k+</div><div class="stat-l">Writers</div></div>
+    <div class="stat"><div class="stat-n">48k+</div><div class="stat-l">Stories</div></div>
+  </div>
+</div>
+
+<!-- RIGHT -->
+<div class="right-panel">
+  <div class="form-container">
+    <div class="progress-bar">
+      <div class="step-dot active" id="dot1"></div>
+      <div class="step-dot" id="dot2"></div>
+      <div class="step-dot" id="dot3"></div>
+    </div>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <!-- STEP 1 -->
+    <div class="form-step active" id="step1">
+      <div class="step-num">Step 1 of 3</div>
+      <h1 class="step-title">Create<br>your account</h1>
+      <p class="step-sub">Already a member? <a href="login.html">Sign in →</a></p>
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="Your full name" autocomplete="name">
+        <div class="field-error" id="nameErr">Please enter your name</div>
+      </div>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+        <div class="field-error" id="emailErr">Please enter a valid email</div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Min. 6 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+        <div class="password-strength"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="strength-label" id="strengthLabel"></div>
+        <div class="field-error" id="passErr">Password must be at least 6 characters</div>
+      </div>
+      <div class="step-btns">
+        <button class="btn-next" onclick="goStep2()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="form-step" id="step2">
+      <div class="step-num">Step 2 of 3</div>
+      <h1 class="step-title">Tell us<br>about you</h1>
+      <p class="step-sub">This helps us show your work to the right readers.</p>
+      <div class="field">
+        <label>Short Bio (optional)</label>
+        <textarea id="bio" placeholder="A sentence or two about who you are and what you write..." rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label>I write about</label>
+        <div class="category-grid" id="catGrid">
+          <div class="cat-opt" onclick="toggleCat(this)" data-cat="Life & Thoughts">💭 Life & Thoughts</div>
+          <div class="cat-opt" onclick="toggleCat(this)" data-cat="Travel">✈️ Travel</div>
+          <div class="cat-opt" onclick="toggleCat(this)" data-cat="Memory">🍜 Memory</div>
+          <div class="cat-opt" onclick="toggleCat(this)" data-cat="Wellness">🧘 Wellness</div>
+          <div class="cat-opt" onclick="toggleCat(this)" data-cat="Solitude">🎭 Solitude</div>
+          <div class="cat-opt" onclick="toggleCat(this)" data-cat="Ideas">💻 Ideas</div>
+        </div>
+      </div>
+      <div class="step-btns">
+        <button class="btn-back" onclick="goStep(1)">← Back</button>
+        <button class="btn-next" onclick="goStep3()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="form-step" id="step3">
+      <div class="step-num">Step 3 of 3</div>
+      <h1 class="step-title">Almost<br><em>there.</em></h1>
+      <p class="step-sub">Review your details and join the community.</p>
+
+      <div class="field">
+        <label>Name</label>
+        <input type="text" id="reviewName" readonly style="opacity:0.6;cursor:default;">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="text" id="reviewEmail" readonly style="opacity:0.6;cursor:default;">
+      </div>
+
+      <div style="background:rgba(0,229,200,0.04);border:1px solid var(--border);padding:16px;border-radius:2px;margin-bottom:8px;">
+        <p style="font-size:12px;font-weight:300;color:var(--text-dim);line-height:1.6;">By joining Meridian you agree to our <a href="#" style="color:var(--teal);">Terms of Service</a> and <a href="#" style="color:var(--teal);">Privacy Policy</a>. We never sell your data.</p>
+      </div>
+
+      <div class="step-btns">
+        <button class="btn-back" onclick="goStep(2)">← Back</button>
+        <button class="btn-next" id="submitBtn" onclick="handleSignup()">
+          <span id="btnText">Create My Account</span>
+          <div class="loading-spinner" id="spinner"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-state" id="successState">
+      <span class="success-icon">🌱</span>
+      <h2 class="success-title">Welcome to<br><em>Meridian!</em></h2>
+      <p class="success-sub">Your account has been created. You're now part of a community of writers who believe stories matter.</p>
+      <button class="btn-next" onclick="window.location.href='dashboard.html'" style="max-width:240px;margin:0 auto;">Enter Meridian →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+if (localStorage.getItem('meridian_token')) window.location.href = 'dashboard.html';
+
+let currentStep = 1;
+let selectedCats = [];
+
+function checkStrength(val) {
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+  if (!val) { fill.style.width = '0'; label.textContent = ''; return; }
+  let score = 0;
+  if (val.length >= 6) score++;
+  if (val.length >= 10) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const levels = [{w:'20%',c:'#ff6b9d',t:'Weak'},{w:'40%',c:'#ffa040',t:'Fair'},{w:'60%',c:'#f0c040',t:'Good'},{w:'80%',c:'#40e0c0',t:'Strong'},{w:'100%',c:'#00e5c8',t:'Excellent'}];
+  const l = levels[Math.min(score, 4)];
+  fill.style.width = l.w; fill.style.background = l.c;
+  label.style.color = l.c; label.textContent = l.t;
+}
+
+function toggleCat(el) {
+  el.classList.toggle('selected');
+  const cat = el.dataset.cat;
+  if (selectedCats.includes(cat)) selectedCats = selectedCats.filter(c => c !== cat);
+  else selectedCats.push(cat);
+}
+
+function goStep(n) {
+  document.getElementById('step' + currentStep).classList.remove('active');
+  document.getElementById('dot' + currentStep).classList.remove('active');
+  document.getElementById('dot' + currentStep).classList.add('done');
+  currentStep = n;
+  document.getElementById('step' + n).classList.add('active');
+  document.getElementById('dot' + n).classList.remove('done');
+  document.getElementById('dot' + n).classList.add('active');
+  document.getElementById('errorBanner').style.display = 'none';
+}
+
+function goStep2() {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const pass = document.getElementById('password').value;
+  let v = true;
+  document.getElementById('nameErr').style.display = 'none';
+  document.getElementById('emailErr').style.display = 'none';
+  document.getElementById('passErr').style.display = 'none';
+  if (!name) { document.getElementById('nameErr').style.display = 'block'; v = false; }
+  if (!email || !/\S+@\S+\.\S+/.test(email)) { document.getElementById('emailErr').style.display = 'block'; v = false; }
+  if (!pass || pass.length < 6) { document.getElementById('passErr').style.display = 'block'; v = false; }
+  if (v) goStep(2);
+}
+
+function goStep3() {
+  document.getElementById('reviewName').value = document.getElementById('name').value;
+  document.getElementById('reviewEmail').value = document.getElementById('email').value;
+  goStep(3);
+}
+
+async function handleSignup() {
+  const btn = document.getElementById('submitBtn');
+  const spinner = document.getElementById('spinner');
+  const btnText = document.getElementById('btnText');
+  const errorBanner = document.getElementById('errorBanner');
+  errorBanner.style.display = 'none';
+  btn.disabled = true;
+  btnText.style.display = 'none';
+  spinner.style.display = 'block';
+
+  try {
+    const res = await fetch('/api/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+        bio: document.getElementById('bio').value.trim(),
+        categories: selectedCats
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Signup failed');
+    localStorage.setItem('meridian_token', data.token);
+    localStorage.setItem('meridian_user', JSON.stringify(data.user));
+    document.getElementById('step3').classList.remove('active');
+    document.getElementById('successState').style.display = 'block';
+  } catch (err) {
+    errorBanner.textContent = err.message;
+    errorBanner.style.display = 'block';
+    btn.disabled = false;
+    btnText.style.display = 'block';
+    spinner.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>

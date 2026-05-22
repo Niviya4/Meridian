@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — Meridian</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a0a12;--deep:#0d0d1a;--teal:#00e5c8;--teal-dim:#00b89e;
+  --gold:#f0c040;--slate:#1a1a2e;--slate2:#16213e;--mist:rgba(255,255,255,0.06);
+  --text:#e8e8f0;--text-dim:rgba(232,232,240,0.55);--border:rgba(0,229,200,0.12);
+  --err:#ff6b9d;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--ink);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;display:flex;overflow:hidden;}
+
+/* LEFT PANEL */
+.left-panel{width:55%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:48px;}
+.panel-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0a0a12 0%,#0d1b2a 50%,#050510 100%);}
+.panel-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,229,200,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,200,0.04) 1px,transparent 1px);background-size:60px 60px;}
+.panel-glow{position:absolute;top:30%;left:20%;width:400px;height:400px;background:radial-gradient(circle,rgba(0,229,200,0.08) 0%,transparent 70%);pointer-events:none;}
+.panel-glow2{position:absolute;bottom:20%;right:10%;width:300px;height:300px;background:radial-gradient(circle,rgba(240,192,64,0.06) 0%,transparent 70%);pointer-events:none;}
+
+.panel-logo{position:relative;z-index:2;}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;color:var(--teal);text-decoration:none;}
+.logo-text em{color:var(--gold);font-style:italic;}
+
+.panel-content{position:relative;z-index:2;}
+.panel-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4vw,52px);font-weight:300;color:#fff;line-height:1.15;margin-bottom:28px;}
+.panel-quote em{font-style:italic;color:var(--teal);}
+.panel-sub{font-size:15px;font-weight:200;color:var(--text-dim);line-height:1.8;max-width:380px;}
+
+.floating-cards{position:relative;z-index:2;display:flex;flex-direction:column;gap:12px;}
+.mini-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:2px;padding:16px 20px;display:flex;align-items:center;gap:14px;backdrop-filter:blur(10px);}
+.mini-emoji{font-size:22px;}
+.mini-title{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--text);font-style:italic;}
+.mini-author{font-size:11px;color:var(--text-dim);}
+
+/* RIGHT PANEL - FORM */
+.right-panel{width:45%;background:var(--deep);display:flex;align-items:center;justify-content:center;padding:48px 56px;position:relative;}
+.right-panel::before{content:'';position:absolute;top:0;left:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--teal),transparent);opacity:0.3;}
+
+.form-container{width:100%;max-width:380px;}
+.form-eyebrow{font-size:11px;color:var(--teal);letter-spacing:3px;text-transform:uppercase;font-weight:500;margin-bottom:12px;}
+.form-title{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;color:#fff;line-height:1.1;margin-bottom:8px;}
+.form-sub{font-size:14px;font-weight:200;color:var(--text-dim);margin-bottom:40px;}
+.form-sub a{color:var(--teal);text-decoration:none;}
+.form-sub a:hover{text-decoration:underline;}
+
+.field{margin-bottom:22px;}
+.field label{display:block;font-size:11px;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;font-weight:500;margin-bottom:10px;}
+.field input{
+  width:100%;background:var(--slate);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:2px;padding:14px 18px;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:300;
+  color:var(--text);outline:none;
+  transition:border-color 0.25s,box-shadow 0.25s;
+}
+.field input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,229,200,0.08);}
+.field input::placeholder{color:rgba(232,232,240,0.25);}
+
+.field-error{font-size:12px;color:var(--err);margin-top:6px;display:none;}
+
+.forgot{display:block;text-align:right;font-size:12px;color:var(--text-dim);text-decoration:none;margin-top:-12px;margin-bottom:24px;transition:color 0.2s;}
+.forgot:hover{color:var(--teal);}
+
+.submit-btn{
+  width:100%;background:var(--teal);color:var(--ink);
+  border:none;padding:15px;border-radius:2px;
+  font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;
+  cursor:pointer;transition:all 0.3s;
+  box-shadow:0 0 30px rgba(0,229,200,0.2);
+  letter-spacing:0.5px;margin-bottom:24px;
+  position:relative;overflow:hidden;
+}
+.submit-btn::after{content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:rgba(255,255,255,0.15);border-radius:50%;transform:translate(-50%,-50%);transition:width 0.4s,height 0.4s;}
+.submit-btn:hover{background:var(--teal-dim);box-shadow:0 0 50px rgba(0,229,200,0.4);transform:translateY(-2px);}
+.submit-btn:active::after{width:300px;height:300px;}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+
+.divider{display:flex;align-items:center;gap:16px;margin-bottom:24px;}
+.divider-line{flex:1;height:1px;background:rgba(255,255,255,0.08);}
+.divider-text{font-size:12px;color:var(--text-dim);}
+
+.switch-link{text-align:center;font-size:14px;font-weight:200;color:var(--text-dim);}
+.switch-link a{color:var(--teal);text-decoration:none;font-weight:500;}
+.switch-link a:hover{text-decoration:underline;}
+
+.error-banner{background:rgba(255,107,157,0.1);border:1px solid rgba(255,107,157,0.3);border-radius:2px;padding:12px 16px;font-size:13px;color:var(--err);margin-bottom:20px;display:none;}
+.success-banner{background:rgba(0,229,200,0.08);border:1px solid rgba(0,229,200,0.25);border-radius:2px;padding:12px 16px;font-size:13px;color:var(--teal);margin-bottom:20px;display:none;}
+
+.loading-spinner{display:none;width:18px;height:18px;border:2px solid var(--ink);border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+@media(max-width:768px){
+  body{flex-direction:column;}
+  .left-panel{width:100%;padding:32px 24px;min-height:40vh;}
+  .floating-cards{display:none;}
+  .right-panel{width:100%;padding:40px 24px;}
+}
+</style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="left-panel">
+  <div class="panel-bg"></div>
+  <div class="panel-grid"></div>
+  <div class="panel-glow"></div>
+  <div class="panel-glow2"></div>
+
+  <a href="index.html" class="panel-logo">
+    <span class="logo-text">Meri<em>dian</em></span>
+  </a>
+
+  <div class="panel-content">
+    <h2 class="panel-quote">Welcome<br>back to your<br><em>stories.</em></h2>
+    <p class="panel-sub">Your writing, your readers, your community — all waiting for you on the other side.</p>
+  </div>
+
+  <div class="floating-cards">
+    <div class="mini-card">
+      <span class="mini-emoji">🌄</span>
+      <div><div class="mini-title">"The Morning I Decided to Slow Down"</div><div class="mini-author">Priya Mehta · 48 likes</div></div>
+    </div>
+    <div class="mini-card">
+      <span class="mini-emoji">🏔️</span>
+      <div><div class="mini-title">"Lost in Coorg Without a Map"</div><div class="mini-author">Meera Pillai · 67 likes</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT -->
+<div class="right-panel">
+  <div class="form-container">
+    <div class="form-eyebrow">Welcome back</div>
+    <h1 class="form-title">Sign in<br>to Meridian</h1>
+    <p class="form-sub">New here? <a href="signup.html">Create a free account →</a></p>
+
+    <div class="error-banner" id="errorBanner"></div>
+    <div class="success-banner" id="successBanner"></div>
+
+    <div class="field">
+      <label>Email address</label>
+      <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+      <div class="field-error" id="emailErr">Please enter a valid email</div>
+    </div>
+
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Your password" autocomplete="current-password">
+      <div class="field-error" id="passErr">Password is required</div>
+    </div>
+
+    <a href="#" class="forgot">Forgot password?</a>
+
+    <button class="submit-btn" id="loginBtn" onclick="handleLogin()">
+      <span id="btnText">Sign In</span>
+      <div class="loading-spinner" id="spinner"></div>
+    </button>
+
+    <div class="switch-link">
+      Don't have an account? <a href="signup.html">Join Meridian free</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// Check if already logged in
+if (localStorage.getItem('meridian_token')) {
+  window.location.href = 'dashboard.html';
+}
+
+document.getElementById('password').addEventListener('keypress', e => {
+  if (e.key === 'Enter') handleLogin();
+});
+
+async function handleLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const btn = document.getElementById('loginBtn');
+  const spinner = document.getElementById('spinner');
+  const btnText = document.getElementById('btnText');
+  const errorBanner = document.getElementById('errorBanner');
+
+  // Reset
+  errorBanner.style.display = 'none';
+  document.getElementById('emailErr').style.display = 'none';
+  document.getElementById('passErr').style.display = 'none';
+
+  // Validate
+  let valid = true;
+  if (!email || !/\S+@\S+\.\S+/.test(email)) {
+    document.getElementById('emailErr').style.display = 'block'; valid = false;
+  }
+  if (!password) {
+    document.getElementById('passErr').style.display = 'block'; valid = false;
+  }
+  if (!valid) return;
+
+  // Loading state
+  btn.disabled = true;
+  btnText.style.display = 'none';
+  spinner.style.display = 'block';
+
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    localStorage.setItem('meridian_token', data.token);
+    localStorage.setItem('meridian_user', JSON.stringify(data.user));
+    document.getElementById('successBanner').textContent = 'Welcome back! Redirecting...';
+    document.getElementById('successBanner').style.display = 'block';
+    setTimeout(() => window.location.href = 'dashboard.html', 800);
+  } catch (err) {
+    errorBanner.textContent = err.message;
+    errorBanner.style.display = 'block';
+    btn.disabled = false;
+    btnText.style.display = 'block';
+    spinner.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>

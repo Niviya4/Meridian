@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — Where Thoughts Find Their Peak</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root {
+  --ink: #0a0a12;
+  --deep: #0d0d1a;
+  --teal: #00e5c8;
+  --teal-dim: #00b89e;
+  --gold: #f0c040;
+  --gold-dim: #c49a20;
+  --blush: #ff6b9d;
+  --slate: #1a1a2e;
+  --slate2: #16213e;
+  --mist: rgba(255,255,255,0.06);
+  --text: #e8e8f0;
+  --text-dim: rgba(232,232,240,0.55);
+  --border: rgba(0,229,200,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden;}
+
+/* CANVAS */
+#canvas3d{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+/* GRAIN overlay */
+body::before{content:'';position:fixed;inset:0;z-index:1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;opacity:0.4;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:22px 64px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,18,0.5);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:all 0.4s;}
+nav.scrolled{background:rgba(10,10,18,0.85);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--teal);letter-spacing:-0.5px;text-decoration:none;}
+.logo em{font-style:italic;color:var(--gold);}
+.nav-links{display:flex;gap:40px;align-items:center;}
+.nav-links a{font-size:13px;font-weight:400;color:var(--text-dim);text-decoration:none;letter-spacing:0.8px;text-transform:uppercase;transition:color 0.2s;}
+.nav-links a:hover{color:var(--teal);}
+.nav-cta{display:flex;gap:12px;}
+.btn-ghost{background:transparent;color:var(--teal);border:1px solid rgba(0,229,200,0.35);padding:9px 22px;border-radius:4px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.25s;text-decoration:none;letter-spacing:0.5px;}
+.btn-ghost:hover{background:rgba(0,229,200,0.08);border-color:var(--teal);}
+.btn-solid{background:var(--teal);color:var(--ink);border:none;padding:10px 24px;border-radius:4px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.25s;text-decoration:none;letter-spacing:0.5px;box-shadow:0 0 24px rgba(0,229,200,0.25);}
+.btn-solid:hover{background:var(--teal-dim);box-shadow:0 0 40px rgba(0,229,200,0.4);transform:translateY(-1px);}
+
+/* HERO */
+.hero{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 40px 80px;}
+.hero-inner{max-width:900px;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;background:rgba(0,229,200,0.08);border:1px solid rgba(0,229,200,0.2);color:var(--teal);padding:8px 20px;border-radius:100px;font-size:12px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:36px;animation:fadeUp 1s ease both;}
+.hero-eyebrow .dot{width:6px;height:6px;background:var(--teal);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.5);}}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,8vw,110px);line-height:0.95;font-weight:300;color:#fff;margin-bottom:32px;animation:fadeUp 1s 0.1s ease both;}
+h1 strong{font-weight:600;color:var(--teal);display:block;}
+h1 em{font-style:italic;color:var(--gold);}
+.hero-sub{font-size:18px;font-weight:200;color:var(--text-dim);line-height:1.8;max-width:560px;margin:0 auto 52px;animation:fadeUp 1s 0.2s ease both;}
+.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s 0.3s ease both;}
+.btn-hero-primary{background:var(--teal);color:var(--ink);border:none;padding:16px 40px;border-radius:4px;font-family:'Outfit',sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.3s;text-decoration:none;box-shadow:0 0 40px rgba(0,229,200,0.3);}
+.btn-hero-primary:hover{transform:translateY(-3px);box-shadow:0 8px 50px rgba(0,229,200,0.5);}
+.btn-hero-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.2);padding:15px 38px;border-radius:4px;font-family:'Outfit',sans-serif;font-size:16px;font-weight:300;cursor:pointer;transition:all 0.3s;text-decoration:none;}
+.btn-hero-ghost:hover{border-color:rgba(255,255,255,0.5);background:rgba(255,255,255,0.05);}
+
+.hero-stats{display:flex;gap:64px;justify-content:center;margin-top:80px;animation:fadeUp 1s 0.4s ease both;}
+.stat{text-align:center;}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:600;color:var(--teal);line-height:1;}
+.stat-l{font-size:11px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-top:6px;}
+
+/* SCROLL INDICATOR */
+.scroll-hint{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;animation:fadeUp 1s 0.6s ease both;}
+.scroll-line{width:1px;height:60px;background:linear-gradient(to bottom, transparent, var(--teal));animation:scrollLine 2s infinite;}
+@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform:scaleY(1);transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+.scroll-text{font-size:10px;color:var(--text-dim);letter-spacing:3px;text-transform:uppercase;}
+
+/* MARQUEE */
+.marquee-section{position:relative;z-index:2;padding:32px 0;background:rgba(0,229,200,0.04);border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;}
+.marquee-track{display:flex;gap:64px;animation:marquee 25s linear infinite;white-space:nowrap;}
+.marquee-item{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--text-dim);display:flex;align-items:center;gap:24px;flex-shrink:0;}
+.marquee-item span{color:var(--teal);font-size:10px;font-style:normal;font-family:'Outfit',sans-serif;letter-spacing:2px;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* FEATURED SECTION */
+.section{position:relative;z-index:2;padding:100px 64px;}
+.section-label{font-size:11px;color:var(--teal);letter-spacing:3px;text-transform:uppercase;font-weight:500;margin-bottom:16px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4vw,54px);font-weight:300;color:#fff;line-height:1.1;margin-bottom:56px;}
+.section-title em{font-style:italic;color:var(--gold);}
+
+.posts-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:2px;}
+.post-card{background:var(--slate);border:1px solid var(--border);padding:36px 32px;cursor:pointer;transition:all 0.35s;position:relative;overflow:hidden;text-decoration:none;display:block;}
+.post-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,229,200,0.04),transparent);opacity:0;transition:opacity 0.3s;}
+.post-card:hover{background:var(--slate2);border-color:rgba(0,229,200,0.35);}
+.post-card:hover::before{opacity:1;}
+.post-card:hover .post-arrow{opacity:1;transform:translate(4px,-4px);}
+.post-card.large{grid-row:span 2;}
+.card-emoji{font-size:36px;margin-bottom:20px;display:block;}
+.card-cat{font-size:10px;color:var(--teal);letter-spacing:2.5px;text-transform:uppercase;font-weight:500;margin-bottom:12px;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:#fff;line-height:1.3;margin-bottom:12px;}
+.post-card.large .card-title{font-size:30px;}
+.card-excerpt{font-size:13px;color:var(--text-dim);line-height:1.7;font-weight:300;margin-bottom:24px;}
+.card-meta{display:flex;align-items:center;justify-content:space-between;}
+.card-author{display:flex;align-items:center;gap:10px;}
+.author-dot{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--gold));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink);}
+.author-n{font-size:12px;color:var(--text-dim);}
+.post-arrow{font-size:16px;color:var(--teal);opacity:0;transition:all 0.3s;}
+.card-likes{font-size:12px;color:var(--text-dim);}
+
+/* COMMUNITY SECTION */
+.community{position:relative;z-index:2;padding:100px 64px;background:var(--slate);}
+.community-inner{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center;}
+.comm-label{font-size:11px;color:var(--teal);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;}
+.comm-title{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;color:#fff;line-height:1.05;margin-bottom:28px;}
+.comm-title em{font-style:italic;color:var(--gold);}
+.comm-desc{font-size:16px;font-weight:200;color:var(--text-dim);line-height:1.85;margin-bottom:40px;}
+.features{display:flex;flex-direction:column;gap:20px;}
+.feat{display:flex;gap:16px;align-items:flex-start;}
+.feat-num{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--teal);line-height:1;flex-shrink:0;width:36px;}
+.feat-text strong{display:block;font-size:14px;font-weight:500;color:#fff;margin-bottom:4px;}
+.feat-text p{font-size:13px;font-weight:300;color:var(--text-dim);line-height:1.6;}
+.testimonials{display:flex;flex-direction:column;gap:16px;}
+.testimonial{background:var(--ink);border:1px solid var(--border);border-radius:2px;padding:28px;position:relative;}
+.testimonial::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(to bottom,var(--teal),var(--gold));}
+.t-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--text);line-height:1.6;margin-bottom:16px;}
+.t-author{font-size:12px;color:var(--text-dim);letter-spacing:0.5px;}
+.t-stars{color:var(--gold);font-size:12px;margin-bottom:10px;}
+
+/* WRITE CTA */
+.write-cta{position:relative;z-index:2;padding:120px 64px;text-align:center;overflow:hidden;}
+.write-cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(0,229,200,0.08) 0%,transparent 70%);pointer-events:none;}
+.cta-title{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,6vw,80px);font-weight:300;color:#fff;line-height:1.05;margin-bottom:24px;}
+.cta-title em{font-style:italic;color:var(--teal);}
+.cta-sub{font-size:17px;font-weight:200;color:var(--text-dim);margin-bottom:48px;max-width:480px;margin-left:auto;margin-right:auto;}
+.cta-btns{display:flex;gap:16px;justify-content:center;}
+
+/* FOOTER */
+footer{position:relative;z-index:2;padding:64px;background:var(--slate);border-top:1px solid var(--border);}
+.footer-inner{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:60px;margin-bottom:60px;}
+.footer-logo-text{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;color:var(--teal);margin-bottom:14px;display:block;}
+.footer-logo-text em{color:var(--gold);font-style:italic;}
+.footer-desc{font-size:14px;font-weight:300;color:var(--text-dim);line-height:1.8;}
+.footer-heading{font-size:10px;color:var(--teal);letter-spacing:2.5px;text-transform:uppercase;font-weight:600;margin-bottom:20px;}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.footer-links a{font-size:14px;font-weight:300;color:var(--text-dim);text-decoration:none;transition:color 0.2s;}
+.footer-links a:hover{color:var(--teal);}
+.footer-bottom{border-top:1px solid var(--border);padding-top:28px;display:flex;justify-content:space-between;align-items:center;}
+.footer-copy{font-size:12px;color:rgba(255,255,255,0.25);letter-spacing:0.5px;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+@media(max-width:900px){
+  nav{padding:16px 24px;}
+  .nav-links{display:none;}
+  .section{padding:70px 24px;}
+  .posts-grid{grid-template-columns:1fr;}
+  .post-card.large{grid-row:auto;}
+  .community{padding:70px 24px;}
+  .community-inner{grid-template-columns:1fr;gap:60px;}
+  .write-cta{padding:80px 24px;}
+  footer{padding:48px 24px;}
+  .footer-inner{grid-template-columns:1fr 1fr;gap:40px;}
+}
+</style>
+</head>
+<body>
+<canvas id="canvas3d"></canvas>
+
+<nav id="nav">
+  <a href="index.html" class="logo">Meri<em>dian</em></a>
+  <div class="nav-links">
+    <a href="#stories">Stories</a>
+    <a href="#community">Community</a>
+    <a href="#write">Write</a>
+  </div>
+  <div class="nav-cta">
+    <a href="login.html" class="btn-ghost">Sign In</a>
+    <a href="signup.html" class="btn-solid">Join Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><div class="dot"></div>The High Point of Thoughtful Writing</div>
+    <h1>Where every<br><strong>story</strong> finds its<br><em>light.</em></h1>
+    <p class="hero-sub">Meridian is an intimate space where writers share with honesty, readers discover with intention, and community happens naturally.</p>
+    <div class="hero-btns">
+      <a href="signup.html" class="btn-hero-primary">Start Thinking Freely</a>
+      <a href="#stories" class="btn-hero-ghost">Explore Stories ↓</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-n" id="sUsers">12k</div><div class="stat-l">Writers</div></div>
+      <div class="stat"><div class="stat-n" id="sPosts">48k</div><div class="stat-l">Stories</div></div>
+      <div class="stat"><div class="stat-n" id="sReads">200k</div><div class="stat-l">Readers</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint"><div class="scroll-line"></div><span class="scroll-text">Scroll</span></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-item">Philosophy <span>✦</span></div>
+    <div class="marquee-item">Travel Diaries <span>✦</span></div>
+    <div class="marquee-item">Memory <span>✦</span></div>
+    <div class="marquee-item">Wellness & Mind <span>✦</span></div>
+    <div class="marquee-item">Solitude <span>✦</span></div>
+    <div class="marquee-item">Ideas <span>✦</span></div>
+    <div class="marquee-item">Reflection <span>✦</span></div>
+    <div class="marquee-item">Philosophy <span>✦</span></div>
+    <div class="marquee-item">Travel Diaries <span>✦</span></div>
+    <div class="marquee-item">Memory <span>✦</span></div>
+    <div class="marquee-item">Wellness & Mind <span>✦</span></div>
+    <div class="marquee-item">Solitude <span>✦</span></div>
+    <div class="marquee-item">Ideas <span>✦</span></div>
+    <div class="marquee-item">Reflection <span>✦</span></div>
+  </div>
+</div>
+
+<!-- FEATURED STORIES -->
+<section class="section" id="stories">
+  <div class="section-label">Latest from the community</div>
+  <h2 class="section-title">Stories worth<br><em>sitting with</em></h2>
+  <div class="posts-grid" id="postsGrid">
+    <!-- Populated by JS -->
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="community" id="community">
+  <div class="community-inner">
+    <div class="reveal">
+      <div class="comm-label">Why Meridian</div>
+      <h2 class="comm-title">More than<br>a blog.<br><em>A home.</em></h2>
+      <p class="comm-desc">Built for writers who care about craft, and readers who want something real. No algorithm games. No viral chasing. Just honest writing finding the right readers.</p>
+      <div class="features">
+        <div class="feat"><div class="feat-num">01</div><div class="feat-text"><strong>Distraction-Free Editor</strong><p>Write without friction. Your words are the only thing on the screen.</p></div></div>
+        <div class="feat"><div class="feat-num">02</div><div class="feat-text"><strong>Curated Discovery</strong><p>Your work reaches readers who are genuinely looking for what you write.</p></div></div>
+        <div class="feat"><div class="feat-num">03</div><div class="feat-text"><strong>Warm Community</strong><p>Comments that add to the conversation. Writers who support each other.</p></div></div>
+      </div>
+    </div>
+    <div class="testimonials reveal">
+      <div class="testimonial">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"Meridian made me believe my words were worth sharing. The community here is unlike anything else on the internet."</p>
+        <div class="t-author">Kavya Sharma · Writer since 2023</div>
+      </div>
+      <div class="testimonial">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"I wrote my first post here and got 47 thoughtful comments. Real ones. That doesn't happen anywhere else."</p>
+        <div class="t-author">Rahul M. · Writer since 2024</div>
+      </div>
+      <div class="testimonial">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-text">"Every morning I read a story on Meridian with my coffee. It's become the ritual I didn't know I needed."</p>
+        <div class="t-author">Ananya P. · Reader</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WRITE CTA -->
+<section class="write-cta" id="write">
+  <div class="reveal">
+    <h2 class="cta-title">Your story<br>deserves to<br><em>meridian.</em></h2>
+    <p class="cta-sub">Join thousands of writers who found their voice, their readers, and their community here.</p>
+    <div class="cta-btns">
+      <a href="signup.html" class="btn-hero-primary">Create Your Account</a>
+      <a href="login.html" class="btn-ghost">Already a member →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <span class="footer-logo-text">Meri<em>dian</em></span>
+      <p class="footer-desc">A thoughtful community where every story finds its light. Think, write, and connect deeply in a space built for craft.</p>
+    </div>
+    <div>
+      <div class="footer-heading">Explore</div>
+      <ul class="footer-links"><li><a href="#">Featured</a></li><li><a href="#">Trending</a></li><li><a href="#">New Writers</a></li><li><a href="#">Collections</a></li></ul>
+    </div>
+    <div>
+      <div class="footer-heading">Community</div>
+      <ul class="footer-links"><li><a href="#">Writing Groups</a></li><li><a href="#">Events</a></li><li><a href="#">Challenges</a></li><li><a href="#">Newsletter</a></li></ul>
+    </div>
+    <div>
+      <div class="footer-heading">Meridian</div>
+      <ul class="footer-links"><li><a href="#">About</a></li><li><a href="#">Guidelines</a></li><li><a href="#">Privacy</a></li><li><a href="#">Contact</a></li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 Meridian. Every story matters here.</span>
+    <span class="footer-copy">Made with intention ✦</span>
+  </div>
+</footer>
+
+<script>
+// ── 3D BACKGROUND ──
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas3d'), alpha: true, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+camera.position.z = 30;
+
+// Floating particles
+const particleCount = 180;
+const positions = new Float32Array(particleCount * 3);
+const colors = new Float32Array(particleCount * 3);
+const sizes = new Float32Array(particleCount);
+
+for (let i = 0; i < particleCount; i++) {
+  positions[i*3]   = (Math.random() - 0.5) * 120;
+  positions[i*3+1] = (Math.random() - 0.5) * 80;
+  positions[i*3+2] = (Math.random() - 0.5) * 60;
+  const r = Math.random();
+  if (r < 0.5) { colors[i*3]=0; colors[i*3+1]=0.9; colors[i*3+2]=0.78; }
+  else if (r < 0.8) { colors[i*3]=0.94; colors[i*3+1]=0.75; colors[i*3+2]=0.25; }
+  else { colors[i*3]=1; colors[i*3+1]=0.42; colors[i*3+2]=0.61; }
+  sizes[i] = Math.random() * 3 + 0.5;
+}
+
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+pGeo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+const pMat = new THREE.PointsMaterial({ size: 0.4, vertexColors: true, transparent: true, opacity: 0.7, sizeAttenuation: true });
+const particles = new THREE.Points(pGeo, pMat);
+scene.add(particles);
+
+// Geometric rings
+function makeRing(radius, color, opacity) {
+  const geo = new THREE.TorusGeometry(radius, 0.04, 8, 80);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity });
+  return new THREE.Mesh(geo, mat);
+}
+
+const ring1 = makeRing(18, 0x00e5c8, 0.12);
+const ring2 = makeRing(24, 0xf0c040, 0.08);
+const ring3 = makeRing(12, 0xff6b9d, 0.1);
+ring1.rotation.x = Math.PI / 4;
+ring2.rotation.x = -Math.PI / 6;
+ring2.rotation.y = Math.PI / 4;
+ring3.rotation.z = Math.PI / 3;
+scene.add(ring1, ring2, ring3);
+
+// Floating icosahedron
+const icoGeo = new THREE.IcosahedronGeometry(4, 0);
+const icoMat = new THREE.MeshBasicMaterial({ color: 0x00e5c8, wireframe: true, transparent: true, opacity: 0.06 });
+const ico = new THREE.Mesh(icoGeo, icoMat);
+ico.position.set(20, 5, -10);
+scene.add(ico);
+
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  particles.rotation.y = t * 0.018;
+  particles.rotation.x = t * 0.008;
+  ring1.rotation.z = t * 0.12;
+  ring2.rotation.y = t * 0.08;
+  ring3.rotation.x = t * 0.15;
+  ico.rotation.y = t * 0.25;
+  ico.rotation.x = t * 0.1;
+  camera.position.x += (mouseX * 3 - camera.position.x) * 0.02;
+  camera.position.y += (-mouseY * 2 - camera.position.y) * 0.02;
+  camera.lookAt(scene.position);
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 40));
+
+// ── REVEAL ANIMATIONS ──
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// ── LOAD POSTS ──
+const bgs = { 'deep-blue': '#0d1b2a', 'violet': '#1a0d2e', 'forest': '#0a1f0f', 'crimson': '#1f0a0a' };
+async function loadPosts() {
+  try {
+    const res = await fetch('/api/posts');
+    const posts = await res.json();
+    const grid = document.getElementById('postsGrid');
+    grid.innerHTML = '';
+    posts.slice(0, 5).forEach((p, i) => {
+      const card = document.createElement('a');
+      card.href = 'dashboard.html';
+      card.className = 'post-card reveal' + (i === 0 ? ' large' : '');
+      card.style.background = bgs[p.bg] || '#0d0d1a';
+      card.innerHTML = `
+        <span class="card-emoji">${p.emoji}</span>
+        <div class="card-cat">${p.category}</div>
+        <h3 class="card-title">${p.title}</h3>
+        <p class="card-excerpt">${p.excerpt}</p>
+        <div class="card-meta">
+          <div class="card-author">
+            <div class="author-dot">${p.authorAvatar[0]}</div>
+            <span class="author-n">${p.authorName}</span>
+          </div>
+          <span class="card-likes">♥ ${p.likes}</span>
+          <span class="post-arrow">↗</span>
+        </div>`;
+      grid.appendChild(card);
+      setTimeout(() => { obs.observe(card); }, i * 80);
+    });
+  } catch {
+    // fallback — server might not be running in preview
+    document.getElementById('postsGrid').innerHTML = '<div style="color:var(--text-dim);padding:40px;grid-column:span 3;text-align:center;font-family:Cormorant Garamond,serif;font-style:italic;font-size:20px;">Start the server to load stories ✦</div>';
+  }
+}
+
+async function loadStats() {
+  try {
+    const s = await (await fetch('/api/stats')).json();
+    document.getElementById('sUsers').textContent = s.users >= 1000 ? Math.round(s.users/1000)+'k' : s.users;
+    document.getElementById('sPosts').textContent = s.posts >= 1000 ? Math.round(s.posts/1000)+'k' : s.posts;
+    document.getElementById('sReads').textContent = s.reads >= 1000 ? Math.round(s.reads/1000)+'k' : s.reads;
+  } catch {}
+}
+
+loadPosts();
+loadStats();
+</script>
+</body>
+</html>
